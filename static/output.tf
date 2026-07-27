@@ -13,3 +13,15 @@ output "bucket_name_apex" {
 output "website_endpoint_apex" {
   value = aws_s3_bucket_website_configuration.apex_bucket.website_endpoint
 }
+
+output "legacy_bucket_id" {
+  value = aws_s3_bucket.legacy_bucket.id
+}
+
+output "legacy_bucket_arn" {
+  value = aws_s3_bucket.legacy_bucket.arn
+}
+
+output "legacy_bucket_regional_domain_name" {
+  value = aws_s3_bucket.legacy_bucket.bucket_regional_domain_name
+}

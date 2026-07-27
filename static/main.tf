@@ -1,8 +1,3 @@
-provider "aws" {
-  region = "us-east-1"
-  alias  = "virginia"
-}
-
 resource "aws_s3_bucket" "www_bucket" {
   bucket = var.www_domain_name
 }
@@ -44,15 +39,11 @@ resource "aws_s3_bucket" "legacy_bucket" {
 }
 
 resource "aws_s3_bucket_public_access_block" "legacy_access_block" {
-  bucket = aws_s3_bucket.legacy_bucket.id
-}
-
-resource "aws_s3_bucket_website_configuration" "legacy_bucket" {
-  bucket = aws_s3_bucket.legacy_bucket.id
-
-  index_document {
-    suffix = "index.html"
-  }
+  bucket                  = aws_s3_bucket.legacy_bucket.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
 data "aws_iam_policy_document" "webatspeed_iam_static_s3_policy_document" {
@@ -89,6 +80,8 @@ data "aws_iam_policy_document" "webatspeed_iam_static_s3_policy_document_apex" {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
 data "aws_iam_policy_document" "webatspeed_iam_static_s3_policy_document_legacy" {
   version = "2012-10-17"
   statement {
@@ -96,13 +89,17 @@ data "aws_iam_policy_document" "webatspeed_iam_static_s3_policy_document_legacy"
       "s3:GetObject",
     ]
     principals {
-      identifiers = ["*"]
-      type        = "*"
+      identifiers = ["cloudfront.amazonaws.com"]
+      type        = "Service"
     }
     resources = [
-      aws_s3_bucket.legacy_bucket.arn,
       "${aws_s3_bucket.legacy_bucket.arn}/*",
     ]
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 }
 

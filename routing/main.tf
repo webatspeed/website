@@ -42,8 +42,6 @@ resource "aws_acm_certificate_validation" "webatspeed_acm_cert_validation" {
 }
 
 resource "aws_cloudfront_distribution" "webatspeed_distribution" {
-  count = var.use ? 1 : 0
-
   origin {
     custom_origin_config {
       http_port              = "80"
@@ -92,8 +90,6 @@ resource "aws_cloudfront_distribution" "webatspeed_distribution" {
 }
 
 resource "aws_cloudfront_distribution" "webatspeed_distribution_apex" {
-  count = var.use ? 1 : 0
-
   origin {
     custom_origin_config {
       http_port              = "80"
@@ -128,6 +124,55 @@ resource "aws_cloudfront_distribution" "webatspeed_distribution_apex" {
   }
 
   aliases = [var.root_domain_name]
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    acm_certificate_arn = aws_acm_certificate.webatspeed_cert.arn
+    ssl_support_method  = "sni-only"
+  }
+}
+
+resource "aws_cloudfront_origin_access_control" "webatspeed_oac_legacy" {
+  name                              = var.legacy_domain_name
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
+resource "aws_cloudfront_distribution" "webatspeed_distribution_legacy" {
+  origin {
+    domain_name              = var.legacy_bucket_regional_domain_name
+    origin_id                = var.legacy_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.webatspeed_oac_legacy.id
+  }
+
+  enabled             = true
+  default_root_object = "index.html"
+
+  default_cache_behavior {
+    viewer_protocol_policy = "redirect-to-https"
+    compress               = true
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    target_origin_id       = var.legacy_domain_name
+    min_ttl                = 0
+    default_ttl            = 86400
+    max_ttl                = 31536000
+
+    forwarded_values {
+      query_string = false
+      cookies {
+        forward = "none"
+      }
+    }
+  }
+
+  aliases = [var.legacy_domain_name]
 
   restrictions {
     geo_restriction {
@@ -196,29 +241,57 @@ resource "aws_route53_record" "webatspeed_mx_mail_from" {
 }
 
 resource "aws_route53_record" "webatspeed_alias_www" {
-  count = var.use ? 1 : 0
-
   name    = var.www_domain_name
   type    = "A"
   zone_id = aws_route53_zone.webatspeed_zone_de.zone_id
 
   alias {
     evaluate_target_health = false
-    name                   = aws_cloudfront_distribution.webatspeed_distribution[0].domain_name
-    zone_id                = aws_cloudfront_distribution.webatspeed_distribution[0].hosted_zone_id
+    name                   = aws_cloudfront_distribution.webatspeed_distribution.domain_name
+    zone_id                = aws_cloudfront_distribution.webatspeed_distribution.hosted_zone_id
   }
 }
 
 resource "aws_route53_record" "webatspeed_alias_apex" {
-  count = var.use ? 1 : 0
-
   name    = ""
   type    = "A"
   zone_id = aws_route53_zone.webatspeed_zone_de.zone_id
 
   alias {
     evaluate_target_health = false
-    name                   = aws_cloudfront_distribution.webatspeed_distribution_apex[0].domain_name
-    zone_id                = aws_cloudfront_distribution.webatspeed_distribution_apex[0].hosted_zone_id
+    name                   = aws_cloudfront_distribution.webatspeed_distribution_apex.domain_name
+    zone_id                = aws_cloudfront_distribution.webatspeed_distribution_apex.hosted_zone_id
   }
+}
+
+resource "aws_route53_record" "webatspeed_alias_legacy" {
+  name    = var.legacy_domain_name
+  type    = "A"
+  zone_id = aws_route53_zone.webatspeed_zone_de.zone_id
+
+  alias {
+    evaluate_target_health = false
+    name                   = aws_cloudfront_distribution.webatspeed_distribution_legacy.domain_name
+    zone_id                = aws_cloudfront_distribution.webatspeed_distribution_legacy.hosted_zone_id
+  }
+}
+
+moved {
+  from = aws_cloudfront_distribution.webatspeed_distribution[0]
+  to   = aws_cloudfront_distribution.webatspeed_distribution
+}
+
+moved {
+  from = aws_cloudfront_distribution.webatspeed_distribution_apex[0]
+  to   = aws_cloudfront_distribution.webatspeed_distribution_apex
+}
+
+moved {
+  from = aws_route53_record.webatspeed_alias_www[0]
+  to   = aws_route53_record.webatspeed_alias_www
+}
+
+moved {
+  from = aws_route53_record.webatspeed_alias_apex[0]
+  to   = aws_route53_record.webatspeed_alias_apex
 }
