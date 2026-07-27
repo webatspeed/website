@@ -1,8 +1,0 @@
-access_ip = ""
-email = ""
-
-db_user = ""
-db_password = ""
-
-docker_user = ""
-docker_pass = ""

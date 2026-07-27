@@ -1,9 +1,10 @@
 # Web at Speed Website
 
-Static site hosting for `webatspeed.de`, managed with Terraform (HCP Terraform workspace `webatspeed/webatspeed-prod`).
+Static site hosting for `webatspeed.de`, managed with AWS CDK in `infra/`.
 
 - AWS S3, CloudFront, Route 53, ACM, SES
-- Two modules: `static/` (buckets) and `routing/` (DNS, certificate, distributions, SES)
+- One stack, `WebAtSpeedStack` (eu-central-1)
+- The us-east-1 wildcard certificate is referenced by ARN rather than managed — CloudFormation cannot adopt an ACM certificate, so the stack owns its DNS validation record instead
 
 ## Domains
 
@@ -63,8 +64,19 @@ Notes:
 ## Infrastructure
 
 ```
-terraform init
-terraform apply
+cd infra
+npm install
+npx cdk diff
+npx cdk deploy
 ```
 
-All variables have defaults; no `terraform.tfvars` is required.
+Domains and the certificate id live in `infra/lib/config.ts`. The AWS account is not
+committed — it comes from the ambient credentials via `CDK_DEFAULT_ACCOUNT`, which the
+CDK CLI sets for you, so the commands above need no extra setup beyond a working profile.
+Running the app outside the CDK CLI needs `AWS_ACCOUNT_ID` instead; an unresolved account
+fails loudly rather than synthesizing an environment-agnostic stack.
+
+The buckets, hosted zone, certificate, distributions and SES identity all carry
+`DeletionPolicy: Retain`. `cdk destroy` therefore removes the stack but leaves the
+infrastructure — deliberate, because the hosted zone is shared with the `hanashite`
+stack and the bucket names are the domain names.
