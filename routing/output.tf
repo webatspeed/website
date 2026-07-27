@@ -3,5 +3,11 @@ output "certificate_arn" {
 }
 
 output "routes" {
-  value = [var.www_domain_name, var.root_domain_name, var.legacy_domain_name]
+  value = [
+    var.www_domain_name,
+    var.root_domain_name,
+    var.legacy_domain_name,
+    var.easypeasy_domain_name,
+    var.japan_domain_name,
+  ]
 }

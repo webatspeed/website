@@ -1,0 +1,81 @@
+{
+  "qas": [
+    {
+      "id": 1,
+      "question": "お　なまえ　は　なん　ですか。",
+      "answer": "わたし　は　{name}\nです。",
+      "type": "name"
+    },
+    {
+      "id": 2,
+      "question": "お　くに　は　どちら　ですか。",
+      "answer": "{country}\nです。",
+      "type": "country"
+    },
+    {
+      "id": 3,
+      "question": "お　しごと　は　なん　ですか。",
+      "answer": "わたし　は　{company}の{profession}\nです。",
+      "type": "profession"
+    }
+  ],
+  "names": [
+    "あきら",
+    "しょうじ",
+    "もとい",
+    "さと きょうこ",
+    "どい　あかな"
+  ],
+  "countries": [
+    {
+      "flag": "\uD83C\uDDE9\uD83C\uDDEA",
+      "word": "どいつ"
+    },
+    {
+      "flag": "\uD83C\uDDEF\uD83C\uDDF5",
+      "word": "にほん"
+    },
+    {
+      "flag": "\uD83C\uDDE8\uD83C\uDDED",
+      "word": "すいす"
+    },
+    {
+      "flag": "\uD83C\uDDE6\uD83C\uDDF9",
+      "word": "おうすとりあ"
+    },
+    {
+      "flag": "\uD83C\uDDFA\uD83C\uDDF8",
+      "word": "あめりか"
+    }
+  ],
+  "professions": [
+    {
+      "translation": "office worker",
+      "word": "しゃいん"
+    },
+    {
+      "translation": "teacher",
+      "word": "きょし"
+    },
+    {
+      "translation": "secretary",
+      "word": "ひしょ"
+    }
+  ],
+  "companies": [
+    {
+      "translation": "SONY",
+      "word": "そに"
+    },
+    {
+      "translation": "university",
+      "word": "だいがく"
+    },
+    {
+      "translation": "TOYOTA",
+      "word": "とよた"
+    }
+  ]
+}
+
+

@@ -25,3 +25,11 @@ output "legacy_bucket_arn" {
 output "legacy_bucket_regional_domain_name" {
   value = aws_s3_bucket.legacy_bucket.bucket_regional_domain_name
 }
+
+output "easypeasy_bucket_regional_domain_name" {
+  value = aws_s3_bucket.easypeasy_bucket.bucket_regional_domain_name
+}
+
+output "website_endpoint_japan" {
+  value = aws_s3_bucket_website_configuration.japan_bucket.website_endpoint
+}

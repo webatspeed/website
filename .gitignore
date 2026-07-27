@@ -21,6 +21,4 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-mailing/attachments/**
-
 !/**/.gitkeep

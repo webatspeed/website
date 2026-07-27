@@ -1,0 +1,111 @@
+{
+  "qas": [
+    {
+      "id": 1,
+      "question": "これ　は　いくら　ですか。",
+      "answer": "{number}\nえん　です。",
+      "type": "price"
+    },
+    {
+      "id": 2,
+      "question": "{institute}　の　{name}　の　{location}　の\n{phoneType} ばんごう　は\nなんばん　ですか。",
+      "answer": "{prefix} の\n{localNumber}\nです。",
+      "type": "phone"
+    },
+    {
+      "id": 3,
+      "question": "{institute}　の　{name}　の　{location}　の\nゆうびん ばんごう　は\nなんばん　ですか。",
+      "answer": "{zipCode}\nです。",
+      "type": "zipCode"
+    },
+    {
+      "id": 4,
+      "question": "なんさい　ですか。",
+      "answer": "{age}\nさい。",
+      "type": "age"
+    },
+    {
+      "id": 5,
+      "question": "{subject}　も\n{shortWrongNumber}えん\nですか。",
+      "answer": "いいえ、{subject}　は\n{wrongNumber}えん\nでは　ありません。\n{number}えん　です。",
+      "type": "price"
+    }
+  ],
+  "institutes": [
+    "とうきょうだいがく"
+  ],
+  "names": [
+    "あきら",
+    "しょうじ",
+    "もとい",
+    "さと きょうこ",
+    "どい　あかな"
+  ],
+  "locations": [
+    "いえ",
+    "いち",
+    "かいしゃ"
+  ],
+  "phoneType": [
+    {
+      "translation": "でんわ",
+      "name": "phone"
+    },
+    {
+      "translation": "けいたい",
+      "name": "mobile"
+    }
+  ],
+  "subjects": [
+    "いえのかき"
+  ],
+  "zero": "ぜろ",
+  "separator": "の",
+  "digits": [
+    "",
+    "いち",
+    "に",
+    "さん",
+    "よん",
+    "ご",
+    "ろく",
+    "なな",
+    "はち",
+    "きゅう"
+  ],
+  "positions": [
+    "",
+    "じゅう",
+    "ひゃく",
+    "せん"
+  ],
+  "hundreds": [
+    "ひゃく",
+    "にひゃく",
+    "さんびゃく",
+    "よんひゃく",
+    "ごひゃく",
+    "ろっぴゃく",
+    "ななひゃく",
+    "はっぴゃく",
+    "きゅうひゃく"
+  ],
+  "thousands": [
+    "せん",
+    "にせん",
+    "さんぜん",
+    "よんせん",
+    "ごせん",
+    "ろくせん",
+    "ななせん",
+    "はっせん",
+    "きょうせん"
+  ],
+  "units": [
+    "",
+    "まん",
+    "おく"
+  ]
+}
+
+

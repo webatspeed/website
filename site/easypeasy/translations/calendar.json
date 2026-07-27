@@ -1,0 +1,144 @@
+{
+  "qas": [
+    {
+      "id": 1,
+      "question": "{subject}　は　なんがつ　なんにち　なにょうび　{be}か。",
+      "answer": "{subject}　は\n{monthFrom}がつ　{dayFrom}\n{weekday}ようび\n{be}。",
+      "interval": false
+    },
+    {
+      "id": 2,
+      "question": "{subject}　は　いつ　{be}か。",
+      "answer": "{subject}　は\n{monthFrom}がつ　{dayFrom}\n{weekday}ようび\n{be}。",
+      "interval": false
+    },
+    {
+      "id": 3,
+      "question": "{subject}　は　いつ　から　いつ　まで　ですか。",
+      "answer": "{subject} は\n{monthFrom}がつ　{dayFrom}　から\n{monthTo}がつ　{dayTo} まで\n{be}。",
+      "interval": true
+    },
+    {
+      "id": 4,
+      "question": "{subject}　は　{date}　{be}か。",
+      "answer": "いいえ、{subject}　は\n{monthTo}がつ　{dayTo}\nでは　ありません{past}。\n{monthFrom}がつ　{dayFrom}\n{be}。",
+      "interval": false
+    }
+  ],
+  "aroundToday": [
+    {
+      "subject": "おととい",
+      "past": true,
+      "file": null,
+      "delta": -2
+    },
+    {
+      "subject": "きのう",
+      "past": true,
+      "file": null,
+      "delta": -1
+    },
+    {
+      "subject": "きょう",
+      "past": false,
+      "file": null,
+      "delta": 0
+    },
+    {
+      "subject": "あした",
+      "past": false,
+      "file": null,
+      "delta": 1
+    },
+    {
+      "subject": "あさって",
+      "past": false,
+      "file": null,
+      "delta": 2
+    }
+  ],
+  "interval": [
+    {
+      "subject": "なつやすみ",
+      "file": "summer-holidays.jpg"
+    },
+    {
+      "subject": "ふゆやすみ",
+      "file": "winter-holidays.jpg"
+    },
+    {
+      "subject": "りょこう",
+      "file": "journey.jpg"
+    },
+    {
+      "subject": "しゅっちょう",
+      "file": "business-trip.jpg"
+    }
+  ],
+  "be": [
+    "です",
+    "でした"
+  ],
+  "past": [
+    "",
+    "でした"
+  ],
+  "month": [
+    "いち",
+    "に",
+    "さん",
+    "し",
+    "ご",
+    "ろく",
+    "しち",
+    "はち",
+    "く",
+    "じゅう",
+    "じゅういち",
+    "じゅうに"
+  ],
+  "weekday": [
+    "にち",
+    "げつ",
+    "か",
+    "すい",
+    "もく",
+    "きん",
+    "ど"
+  ],
+  "day": [
+    "ついたち",
+    "ふつか",
+    "みっか",
+    "よっか",
+    "いつか",
+    "むいか",
+    "なのか",
+    "ようか",
+    "ここのか",
+    "とおか",
+    "じゅういちにち",
+    "じゅうににち",
+    "じゅうさんにち",
+    "じゅうよっか",
+    "じゅうごにち",
+    "じゅうろくにち",
+    "じゅうしちにち",
+    "じゅうはちにち",
+    "じゅうくにち",
+    "はつか",
+    "にじゅういちにち",
+    "にじゅうににち",
+    "にじゅうさんにち",
+    "にじゅうよっか",
+    "にじゅうごにち",
+    "にじゅうろくにち",
+    "にじゅうしちにち",
+    "にじゅうはちにち",
+    "にじゅうくにち",
+    "さんじゅうにち",
+    "さんじゅういちにち"
+  ]
+}
+
+

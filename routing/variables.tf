@@ -5,3 +5,7 @@ variable "legacy_bucket_regional_domain_name" {}
 variable "www_domain_name" {}
 variable "root_domain_name" {}
 variable "legacy_domain_name" {}
+variable "easypeasy_domain_name" {}
+variable "japan_domain_name" {}
+variable "easypeasy_bucket_regional_domain_name" {}
+variable "static_endpoint_japan" {}

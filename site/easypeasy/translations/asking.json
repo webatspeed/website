@@ -1,0 +1,71 @@
+{
+  "qas": [
+    {
+      "id": 1,
+      "question": "{word}　は　{language}　で　なん　ですか。",
+      "answer": "{word}　は　{language}　で\n{translation}　です。",
+      "type": "translation"
+    },
+    {
+      "id": 2,
+      "question": "{person}　は　にほんじん　ですか。",
+      "answer": "いいえ、\n{person} は　にほんじん\nでわ　ありません。",
+      "type": "person"
+    },
+    {
+      "id": 3,
+      "question": "{where}　は　なん　ですか。",
+      "answer": "{there}　は　{thing}　ですか。",
+      "type": "thing"
+    },
+    {
+      "id": 4,
+      "question": "こちら　は　どなた　ですか。",
+      "answer": "こちら　は　{person}　です。",
+      "type": "person"
+    }
+  ],
+  "dictionary": [
+    {
+      "word": "Lehrer",
+      "language": "にほんご",
+      "translation": "きょし"
+    },
+    {
+      "word": "きょし",
+      "language": "どいつご",
+      "translation": "Lehrer"
+    }
+  ],
+  "persons": [
+    "Jack",
+    "Hans",
+    "Franz"
+  ],
+  "locations": [
+    {
+      "where": "これ",
+      "there": "それ"
+    },
+    {
+      "where": "それ",
+      "there": "これ"
+    },
+    {
+      "where": "あれ",
+      "there": "あれ"
+    }
+  ],
+  "things": [
+    {
+      "word": "ほん",
+      "translation": "book"
+    },
+    {
+      "word": "ふくろ",
+      "translation": "bag"
+    }
+  ]
+}
+
+

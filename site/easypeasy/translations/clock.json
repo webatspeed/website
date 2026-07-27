@@ -1,0 +1,113 @@
+{
+  "qas": [
+    {
+      "id": 1,
+      "question": "いま、なんじ　ですか。",
+      "answer": "いま、\n{hourFrom}じ{minuteFrom}\nです。",
+      "from": true,
+      "to": false,
+      "interval": false
+    },
+    {
+      "id": 2,
+      "question": "{subject} は　なんじ　から　ですか。",
+      "answer": "{subject} は\n{hourFrom}じ{minuteFrom}　から\nです。",
+      "from": true,
+      "to": false,
+      "interval": true
+    },
+    {
+      "id": 3,
+      "question": "{subject} は　なんじ　まで　ですか。",
+      "answer": "{subject} は\n{hourTo}じ{minuteTo} まで\nです。",
+      "from": false,
+      "to": true,
+      "interval": true
+    },
+    {
+      "id": 4,
+      "question": "{subject} は　なんじ　から　なんじ　まで　ですか。",
+      "answer": "{subject} は\n{hourFrom}じ{minuteFrom}　から\n{hourTo}じ{minuteTo} まで\nです。",
+      "from": true,
+      "to": true,
+      "interval": true
+    }
+  ],
+  "subjects": [
+    {
+      "subject": "しごと",
+      "file": "work.jpg"
+    },
+    {
+      "subject": "しなん",
+      "file": "lesson.jpg"
+    },
+    {
+      "subject": "やすみ",
+      "file": "break.jpg"
+    },
+    {
+      "subject": "かいてんじかん",
+      "file": "business-hours.jpg"
+    }
+  ],
+  "noonRelation": [
+    "ごぜん",
+    "ごご"
+  ],
+  "hours": [
+    "せろ",
+    "いち",
+    "に",
+    "さん",
+    "よ",
+    "ご",
+    "ろく",
+    "しち",
+    "はち",
+    "く",
+    "じゅう",
+    "じゅういち",
+    "じゅうに",
+    "じゅうさん",
+    "じゅうよ",
+    "じゅうご",
+    "じゅうろく",
+    "じゅうしち",
+    "じゅうはち",
+    "じゅうく",
+    "にじゅう",
+    "にじゅういち",
+    "にじゅうに",
+    "にじゅうさん"
+  ],
+  "minuteOnes": [
+    "せろぷん",
+    "いっぷん",
+    "にふん",
+    "さんぷん",
+    "よんぷん",
+    "ごふん",
+    "ろっぷん",
+    "ななふん",
+    "はっぷん",
+    "きゅうふん",
+    "じゅっぷん"
+  ],
+  "minuteTens": [
+    "じゅっぷん",
+    "にじゅっぷん",
+    "さんじゅっぷん",
+    "よんじゅっぷん",
+    "ごじゅっぷん"
+  ],
+  "minuteElsePrefix": [
+    "じゅう",
+    "にじゅう",
+    "さんじゅう",
+    "よんじゅう",
+    "ごじゅう"
+  ]
+}
+
+
