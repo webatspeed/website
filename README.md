@@ -128,10 +128,11 @@ visits. `assets/theme.js` holds all of that logic — the CSS side is still the 
 `#was-theme` checkbox. `privacy.html` names that key explicitly, so changing it means changing
 the privacy page too.
 
-Nothing on these pages is fetched from a third-party host: Font Awesome and font-mfizz are
-vendored under `assets/vendor/` with their fonts in `assets/fonts/`, and Source Sans 3 is
-declared in `src/app.css`. Adding any external `<link>`, `<script>` or webfont invalidates a
-claim the privacy page makes.
+Nothing on these pages is fetched from a third-party host: Font Awesome is vendored under
+`assets/vendor/` with its fonts in `assets/fonts/`, Source Sans 3 is declared in `src/app.css`,
+and the brand logos in the tech-stack tiles are inlined `<svg>` markup (sourced from
+[Simple Icons](https://simpleicons.org), CC0-licensed) rather than an icon font or image.
+Adding any external `<link>`, `<script>` or webfont invalidates a claim the privacy page makes.
 
 `site/www/README.md` covers the rest: the two deliberate token systems, the manual-only dark
 mode, the stylesheet-relative `@font-face` URL, adding images, and the screenshot-diff
