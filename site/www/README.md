@@ -19,8 +19,16 @@ npm run watch                  # terminal 1 — rebuilds assets/app.css on save
 python3 -m http.server 8000    # terminal 2 — any static server works
 ```
 
-Edit any of the HTML files or `src/app.css` and refresh. Run `npm run build` once
-before deploying to get the minified output.
+Edit any of the HTML files or `src/app.css` and refresh.
+
+## Deploy
+
+```bash
+npm run deploy                  # build, sync to S3, invalidate CloudFront — one command
+```
+
+Runs `deploy.sh`: `npm run build`, then `aws s3 sync` with the excludes below, then a
+CloudFront invalidation. Needs AWS credentials for the `webatspeed` account.
 
 ## Layout
 
@@ -41,11 +49,12 @@ assets/icons/         favicons + apple-touch-icon + PWA icons
 assets/images/        20 images (19 WebP, 1 SVG)
 favicon.ico           at web root — browsers request /favicon.ico directly
 site.webmanifest
+deploy.sh             build + s3 sync + CloudFront invalidation, run via `npm run deploy`
 ```
 
 **Deploy:** the four HTML files, `imprint/`, `privacy/`, `favicon.ico`,
 `site.webmanifest`, `assets/`.
-**Do not deploy:** `src/`, `package*.json`, `node_modules/`, this README.
+**Do not deploy:** `src/`, `package*.json`, `node_modules/`, `deploy.sh`, this README.
 
 ## Three rules
 

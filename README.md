@@ -44,7 +44,35 @@ aws s3 sync s3://easypeasy.webatspeed.de site/easypeasy
 
 ## Deployment
 
-There is no CI/CD. Edit the files under `site/`, then publish by hand:
+There is no CI/CD. Edit the files under `site/`, then publish by hand. Every command below
+needs AWS credentials for the `webatspeed` account (ambient credentials via a working profile —
+same as `Infrastructure` below).
+
+`site/www` is the only site with a build step. `site/www/deploy.sh` (`npm run deploy` from
+`site/www`, after `npm install` once) does the whole thing in one command: build, then sync
+only the deployable entries — the four HTML files, `imprint/`, `privacy/`, `favicon.ico`,
+`site.webmanifest` and `assets/` (including `assets/vendor/`, `assets/theme.js` and
+`assets/contact.js`, which are hand-maintained rather than built) — then invalidate. `src/`,
+`package*.json`, `node_modules/` and the READMEs stay out of the bucket, which is why this
+site's sync needs `--exclude` filters and no other site does:
+
+```
+cd site/www
+npm install                     # once
+npm run deploy
+```
+
+Equivalent to, run from the repo root:
+
+```
+cd site/www && npm run build && cd ..
+aws s3 sync site/www s3://www.webatspeed.de --delete \
+  --exclude 'src/*' --exclude 'node_modules/*' \
+  --exclude 'package.json' --exclude 'package-lock.json' --exclude 'README.md' --exclude 'deploy.sh'
+aws cloudfront create-invalidation --distribution-id E1I3JETEJR7M6F --paths '/*'
+```
+
+The other sites are plain mirrors — no build, no excludes:
 
 ```
 aws s3 sync site/legacy s3://legacy.webatspeed.de --delete
@@ -61,8 +89,9 @@ Notes:
 - `--delete` removes remote files that no longer exist locally. Run without it first if unsure.
 - Without an invalidation, CloudFront keeps serving the old copy for up to 24 hours (`default_ttl` 86400).
 - The `webatspeed.de` and `japan.webatspeed.de` buckets are intentionally empty — they only hold a redirect configuration, so nothing is synced to them.
+- `hanashite.webatspeed.de` is a separate stack and repo — see the link in the Domains table — and is not deployed from here.
 
-## Building `site/www`
+## Developing `site/www`
 
 The landing page is four static pages — `index.html`, `imprint.html`, `privacy.html` and
 `404.html`, plus folder copies of the two legal pages — built from Tailwind 4 + daisyUI 5. Nothing runs at runtime beyond ~50 lines of inline vanilla
@@ -70,20 +99,14 @@ JS and `assets/theme.js`; the build only turns `src/app.css` into `assets/app.cs
 icon fonts are self-hosted, so the pages contact no third-party host. Verified on node
 v26.3.0 / npm 11.16.0.
 
-```
-cd site/www
-npm install
-npm run build                   # writes the minified assets/app.css
-```
-
-Daily loop, two terminals:
+Daily loop, two terminals (after `npm install` in `site/www`, if not done already):
 
 ```
 npm run watch                   # rebuilds assets/app.css on save
 python3 -m http.server 8000     # any static server works
 ```
 
-Three things to know before editing:
+Two things to know before editing:
 
 - **Never edit `assets/app.css`.** It is generated and overwritten on every build. All CSS
   changes belong in `src/app.css`. It is committed anyway, because there is no CI and the
@@ -93,12 +116,6 @@ Three things to know before editing:
   without rebuilding and it silently does nothing. `npm run watch` covers this; the risk is
   editing HTML with no watcher running. **A new HTML page needs its own `@source` line in
   `src/app.css`** or every class unique to it is dropped.
-- **Only these entries are deployable:** the four HTML files, `imprint/`, `privacy/`,
-  `favicon.ico`, `site.webmanifest` and `assets/` — including `assets/vendor/`,
-  `assets/theme.js` and `assets/contact.js`, which are hand-maintained rather than built.
-  `src/`, `package*.json` and
-  `node_modules/` stay out of the bucket, which is why this site's sync needs `--exclude`
-  filters and no other site does.
 
 The legal pages are German, as required of a German company, and carry `noindex`. Both reuse
 the landing page's footer verbatim, so the *Legal* column stays identical across the site. Each
