@@ -15,6 +15,7 @@ const certificateRegion = 'us-east-1';
 export const rootDomain = 'webatspeed.de';
 export const wwwDomain = `www.${rootDomain}`;
 export const legacyDomain = `legacy.${rootDomain}`;
+export const microDomain = `micro.${rootDomain}`;
 export const easypeasyDomain = `easypeasy.${rootDomain}`;
 export const japanDomain = `japan.${rootDomain}`;
 export const mailFromDomain = `mail.${rootDomain}`;

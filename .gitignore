@@ -1,7 +1,7 @@
 .idea/*
 *.iml
 .DS_Store
-.claude/settings.local.json
+.claude/
 
 node_modules/
 cdk.out/

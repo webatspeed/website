@@ -1,0 +1,64 @@
+# Web at Speed — Corporate Website
+
+Static site. No framework at runtime: four HTML pages (plus folder copies of the
+two legal pages), one built stylesheet, two vendored ones, ~50 lines of inline vanilla JS and two small scripts. Nothing is
+fetched from a third-party host. Total deployable payload ~1.3 MB, of which
+~570 KB is fonts and only the two Font Awesome faces actually in use (~270 KB)
+are ever downloaded by a visitor.
+
+## Setup
+
+```bash
+npm install
+```
+
+## Daily loop
+
+```bash
+npm run watch                  # terminal 1 — rebuilds assets/app.css on save
+python3 -m http.server 8000    # terminal 2 — any static server works
+```
+
+Edit any of the HTML files or `src/app.css` and refresh. Run `npm run build` once
+before deploying to get the minified output.
+
+## Layout
+
+```
+index.html            the landing page — source of truth, edit directly
+imprint.html          Impressum (German, noindex)
+privacy.html          Datenschutzerklärung (German, noindex)
+404.html              error document named by the bucket's website config
+imprint/index.html    copy of imprint.html, absolute asset paths — serves /imprint
+privacy/index.html    copy of privacy.html, absolute asset paths — serves /privacy
+src/app.css           stylesheet SOURCE — Tailwind 4 + daisyUI 5 + design tokens
+assets/app.css        BUILT OUTPUT — never edit, regenerated every build
+assets/theme.js       hand-written, NOT build output — light/dark selection
+assets/contact.js     hand-written — fills in the e-mail and phone at runtime
+assets/vendor/        VENDORED CSS — Font Awesome + font-mfizz, do not edit
+assets/fonts/         disco.ttf, Source Sans 3, the two icon faces
+assets/icons/         favicons + apple-touch-icon + PWA icons
+assets/images/        20 images (19 WebP, 1 SVG)
+favicon.ico           at web root — browsers request /favicon.ico directly
+site.webmanifest
+```
+
+**Deploy:** the four HTML files, `imprint/`, `privacy/`, `favicon.ico`,
+`site.webmanifest`, `assets/`.
+**Do not deploy:** `src/`, `package*.json`, `node_modules/`, this README.
+
+## Three rules
+
+1. **Never edit `assets/app.css`.** It is generated and overwritten on every
+   build. All CSS changes belong in `src/app.css`.
+
+2. **Rebuild after markup changes, not just CSS changes.** Tailwind scans the
+   HTML via `@source` and only emits classes it actually finds. Add `md:gap-8`
+   to a div without rebuilding and the class silently does nothing. `npm run
+   watch` handles this; the risk is editing HTML with no watcher running.
+
+   A **new page needs its own `@source` line** at the top of `src/app.css`.
+   Without it every class unique to that page is dropped and the page renders
+   unstyled — which looks like a broken stylesheet, not a missing scan target.
+
+3. **Deploy only the entries listed above.**

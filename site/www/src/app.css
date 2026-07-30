@@ -1,0 +1,163 @@
+/* source(none) turns off Tailwind's automatic directory scan, so ONLY the files listed below
+   are scanned. Without it the build also reads README.md and package.json, and any prose word
+   that happens to be a utility name ("absolute", "block", "grid") is emitted into app.css —
+   a documentation edit silently changed the deployed stylesheet before this was set. */
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "../imprint.html";
+@source "../privacy.html";
+@source "../404.html";
+/* imprint/index.html and privacy/index.html are byte-copies of the two pages above with
+   absolutised asset paths, so they introduce no classes the originals do not already carry. */
+
+/* No --prefersdark: OS detection lives in assets/theme.js, which sets #was-theme and is the
+   only thing that decides the starting theme. The flag would add a competing media query. */
+@plugin "daisyui" {
+  themes: was --default, was-dark;
+}
+
+@plugin "daisyui/theme" {
+  name: "was";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f0f2f4;
+  --color-base-300: #e3e7eb;
+  --color-base-content: #44545f;
+  --color-primary: #0b486b;
+  --color-primary-content: #ffffff;
+  --color-secondary: #3a8685;
+  --color-secondary-content: #ffffff;
+  --color-accent: #cff09e;
+  --color-accent-content: #062f46;
+  --color-neutral: #2a3238;
+  --color-neutral-content: #ffffff;
+  --color-info: #1c6791;
+  --color-info-content: #ffffff;
+  --color-success: #3a8685;
+  --color-success-content: #ffffff;
+  --color-warning: #b8862b;
+  --color-warning-content: #ffffff;
+  --color-error: #a8352c;
+  --color-error-content: #ffffff;
+  --radius-selector: 999px;
+  --radius-field: 4px;
+  --radius-box: 10px;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "was-dark";
+  color-scheme: dark;
+  --color-base-100: #071a25;
+  --color-base-200: #0b2b3a;
+  --color-base-300: #12384a;
+  --color-base-content: #d6e5ed;
+  --color-primary: #a8dba8;
+  --color-primary-content: #062f46;
+  --color-secondary: #79bc9a;
+  --color-secondary-content: #062f46;
+  --color-accent: #cff09e;
+  --color-accent-content: #062f46;
+  --color-neutral: #e3e7eb;
+  --color-neutral-content: #071a25;
+  --color-info: #7cc2e8;
+  --color-info-content: #062f46;
+  --color-success: #79bc9a;
+  --color-success-content: #062f46;
+  --color-warning: #e0b45e;
+  --color-warning-content: #062f46;
+  --color-error: #e08b83;
+  --color-error-content: #062f46;
+  --radius-selector: 999px;
+  --radius-field: 4px;
+  --radius-box: 10px;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* url() is relative to the built stylesheet at assets/app.css */
+@font-face{font-family:"Disco";src:url("fonts/disco.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
+
+/* Self-hosted, formerly fonts.googleapis.com. The variable file covers weights 300-700;
+   latin + latin-ext subsets only — the site has no content outside those ranges. Refresh by
+   re-fetching the css2 URL in the README and keeping only these two subsets. */
+@font-face{font-family:"Source Sans 3";src:url("fonts/source-sans-3-latin.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Source Sans 3";src:url("fonts/source-sans-3-latin-ext.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{opacity:0}
+html.boot-done body{opacity:1;transition:opacity 180ms linear}
+#back-to-top{opacity:0;pointer-events:none}
+#back-to-top.is-visible{opacity:1;pointer-events:auto}
+
+/* Page-level design tokens. Separate from the daisyUI theme above: these drive the
+   ~178 inline style="…var(--…)" attributes throughout the markup. */
+:root{
+--was-navy:#0b486b;--was-navy-900:#062f46;--was-teal:#3a8685;--was-green:#79bc9a;--was-mint:#a8dba8;--was-lime:#cff09e;
+--page:#ffffff;--surface:#f0f2f4;--card:#ffffff;--line:#e3e7eb;
+--heading:#0b486b;--body:#44545f;--muted:#5d7080;--eyebrow:#2f6d6c;--tile:#eaf6ea;--tile-ink:#2f6d6c;
+--gauge:linear-gradient(90deg,#0b486b 0%,#3a8685 34%,#79bc9a 62%,#a8dba8 82%,#cff09e 100%);
+--sky:linear-gradient(180deg,#ffffff 0%,#eef2f3 68%,#e6edee 100%);
+--deep:linear-gradient(160deg,#062f46 0%,#0b486b 58%,#3a8685 100%);
+--shadow-xs:0 1px 2px rgba(11,72,107,.07);--shadow-md:0 6px 18px rgba(11,72,107,.10);--shadow-lg:0 16px 40px rgba(11,72,107,.16);
+--nav-bg:rgba(255,255,255,.92);--footer-bg:#0b486b;
+}
+:root:has(#was-theme:checked){
+--page:#071a25;--surface:#0b2b3a;--card:#0e3040;--line:rgba(255,255,255,.13);
+--heading:#eef6f0;--body:#c3d5df;--muted:#9ab2c0;--eyebrow:#a8dba8;--tile:rgba(168,219,168,.12);--tile-ink:#a8dba8;
+--sky:linear-gradient(180deg,#071a25 0%,#0a2634 70%,#0b2b3a 100%);
+--deep:linear-gradient(160deg,#03121a 0%,#0b3b53 58%,#2f6d6c 100%);
+--shadow-xs:0 1px 2px rgba(0,0,0,.35);--shadow-md:0 6px 18px rgba(0,0,0,.4);--shadow-lg:0 16px 40px rgba(0,0,0,.5);
+--nav-bg:rgba(7,26,37,.92);--footer-bg:#062839;
+}
+
+/* Overscroll bounce exposes the canvas, which otherwise inherits body's --page and clashes with
+   the navy footer. Anchoring a two-stop gradient to the viewport puts --page behind the top
+   bounce and --footer-bg behind the bottom one; the 50% seam always sits behind page content. */
+html{background-image:linear-gradient(to bottom,var(--page) 0 50%,var(--footer-bg) 50% 100%);background-attachment:fixed}
+body{margin:0;background:var(--page);color:var(--body);font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.disco{font-family:"Disco","Century Gothic","Futura",system-ui,sans-serif;font-weight:400;letter-spacing:0}
+h1.disco,h2.disco{text-transform:uppercase}
+/* Disco is a hairline face: at eyebrow size its stems disappear, so thicken them. */
+.eyebrow{font-size:14px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;-webkit-text-stroke:.5px currentColor}
+/* Same problem at card-heading size, where the hairline stems read lighter than the body text
+   underneath and invert the hierarchy. Matches the stroke the nav brand uses at this size. */
+.cardtitle{-webkit-text-stroke:.7px currentColor}
+a:not(.btn){color:var(--was-navy);text-decoration:none}
+a:not(.btn):not(.no-underline):hover{color:var(--was-teal);text-decoration:underline;text-underline-offset:3px}
+:root:has(#was-theme:checked) a:not(.btn){color:var(--was-mint)}
+:root:has(#was-theme:checked) a:not(.btn):hover{color:var(--was-lime)}
+.btn{white-space:nowrap;flex-wrap:nowrap}
+.btn.btn-primary{color:var(--color-primary-content)}
+.btn.btn-accent{color:var(--color-accent-content)}
+.btn.btn-outline{color:var(--heading);border-color:var(--line)}
+.btn.btn-outline:hover{background:var(--surface);border-color:var(--was-navy);color:var(--heading)}
+.btn.btn-oninverse:hover{background:rgba(255,255,255,.14);border-color:#fff;color:#fff}
+.btn.btn-ghost{color:var(--muted)}
+.logo-dark{display:none}
+:root:has(#was-theme:checked) .logo-light{display:none}
+:root:has(#was-theme:checked) .logo-dark{display:block}
+:root:has(#was-theme:checked) .wtitle{color:#ffffff}
+.sun{display:inline}.moon{display:none}
+:root:has(#was-theme:checked) .sun{display:none}
+:root:has(#was-theme:checked) .moon{display:inline}
+[data-reveal]{opacity:0;transform:translateY(12px);transition:opacity 700ms cubic-bezier(.2,.7,.3,1),transform 700ms cubic-bezier(.2,.7,.3,1)}
+[data-reveal].is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){[data-reveal]{transform:none;transition:opacity 700ms linear}}
+.navlink{position:relative;transition:color 140ms cubic-bezier(.2,.6,.3,1)}
+.navlink:hover{color:var(--heading)!important;text-decoration:none}
+.navlink::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:3px;border-radius:999px;background:var(--gauge);opacity:0;transition:opacity 140ms cubic-bezier(.2,.6,.3,1)}
+.navlink.active{color:var(--heading)!important}
+.navlink.active::after{opacity:1}
+.lift{transition:transform 220ms cubic-bezier(.2,.6,.3,1),box-shadow 220ms cubic-bezier(.2,.6,.3,1)}
+.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+@media (prefers-reduced-motion:reduce){.lift:hover{transform:none}}

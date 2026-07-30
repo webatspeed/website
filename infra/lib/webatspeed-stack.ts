@@ -10,7 +10,6 @@ import * as ses from 'aws-cdk-lib/aws-ses';
 import { Construct } from 'constructs';
 import * as config from './config';
 
-/** The three website-endpoint buckets predate S3's block-public-access defaults. */
 const allowPublicPolicies = new s3.BlockPublicAccess({
   blockPublicAcls: false,
   blockPublicPolicy: false,
@@ -24,7 +23,6 @@ const legacyOriginSslProtocols = [
   cloudfront.OriginSslPolicy.TLS_V1_2,
 ];
 
-/** Nothing from the request in the cache key, 1 day default TTL, 1 year max. */
 const cachePolicy = cloudfront.CachePolicy.CACHING_OPTIMIZED;
 
 export class WebAtSpeedStack extends cdk.Stack {
@@ -48,6 +46,7 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.siteDistribution(zone);
     this.apexRedirect(zone);
     this.legacyDistribution(zone);
+    this.microDistribution(zone);
     this.easypeasyDistribution(zone);
     this.japanRedirect(zone);
     this.email(zone);
@@ -57,6 +56,7 @@ export class WebAtSpeedStack extends cdk.Stack {
         config.wwwDomain,
         config.rootDomain,
         config.legacyDomain,
+        config.microDomain,
         config.easypeasyDomain,
         config.japanDomain,
       ]
@@ -65,11 +65,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     });
   }
 
-  /**
-   * ACM re-validates against this record every time it renews the wildcard certificate.
-   * The certificate is referenced rather than declared, so this record is the part of it
-   * the stack can own.
-   */
   private certificateValidation(zone: route53.IPublicHostedZone) {
     new route53.CnameRecord(this, 'CertificateValidation', {
       zone,
@@ -79,7 +74,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     });
   }
 
-  /** www.webatspeed.de — the site itself, served from a public S3 website endpoint. */
   private siteDistribution(zone: route53.IPublicHostedZone) {
     const bucket = this.websiteBucket('WwwBucket', config.wwwDomain, {
       websiteIndexDocument: 'index.html',
@@ -96,7 +90,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.aliasRecord('WwwAlias', zone, distribution, config.wwwDomain);
   }
 
-  /** webatspeed.de — an empty bucket whose only job is a redirect to www. */
   private apexRedirect(zone: route53.IPublicHostedZone) {
     const bucket = this.websiteBucket('ApexBucket', config.rootDomain, {
       websiteRedirect: { hostName: config.wwwDomain, protocol: s3.RedirectProtocol.HTTPS },
@@ -112,7 +105,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.aliasRecord('ApexAlias', zone, distribution);
   }
 
-  /** legacy.webatspeed.de — archived site in a private bucket, reachable only via OAC. */
   private legacyDistribution(zone: route53.IPublicHostedZone) {
     const bucket = this.privateBucket('LegacyBucket', config.legacyDomain);
 
@@ -126,12 +118,57 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.aliasRecord('LegacyAlias', zone, distribution, config.legacyDomain);
   }
 
-  /** easypeasy.webatspeed.de — Angular app; deep links must fall through to index.html. */
+  private microDistribution(zone: route53.IPublicHostedZone) {
+    const bucket = this.privateBucket('MicroBucket', config.microDomain);
+
+    const notFound = [403, 404].map((httpStatus) => ({
+      httpStatus,
+      responseHttpStatus: 404,
+      responsePagePath: '/404.html',
+    }));
+
+    const distribution = this.distribution('MicroDistribution', {
+      domainName: config.microDomain,
+      origin: this.oacOrigin(bucket, 'MicroOriginAccessControl', config.microDomain),
+      defaultRootObject: 'index.html',
+      errorResponses: notFound,
+      functionAssociations: [
+        {
+          function: this.folderIndexFunction(),
+          eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+        },
+      ],
+    });
+    this.retainBucketPolicy(bucket);
+
+    this.aliasRecord('MicroAlias', zone, distribution, config.microDomain);
+  }
+
+  private folderIndexFunction() {
+    const fn = new cloudfront.Function(this, 'MicroFolderIndex', {
+      functionName: 'micro-folder-index',
+      comment: 'Resolve extensionless paths to their folder index document',
+      code: cloudfront.FunctionCode.fromInline(`
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+  var last = uri.substring(uri.lastIndexOf('/') + 1);
+  if (last === '') {
+    request.uri = uri + 'index.html';
+  } else if (last.indexOf('.') === -1) {
+    request.uri = uri + '/index.html';
+  }
+  return request;
+}
+      `),
+    });
+    fn.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+    return fn;
+  }
+
   private easypeasyDistribution(zone: route53.IPublicHostedZone) {
     const bucket = this.privateBucket('EasypeasyBucket', config.easypeasyDomain);
 
-    // A private S3 origin answers 403 rather than 404 for keys that do not exist,
-    // so client-side routes need both mapped onto the app shell.
     const clientSideRouting = [403, 404].map((httpStatus) => ({
       httpStatus,
       responseHttpStatus: 200,
@@ -150,7 +187,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.aliasRecord('EasypeasyAlias', zone, distribution, config.easypeasyDomain);
   }
 
-  /** japan.webatspeed.de — redirect-only bucket pointing at easypeasy. */
   private japanRedirect(zone: route53.IPublicHostedZone) {
     const bucket = this.websiteBucket('JapanBucket', config.japanDomain, {
       websiteRedirect: { hostName: config.easypeasyDomain, protocol: s3.RedirectProtocol.HTTPS },
@@ -164,11 +200,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.aliasRecord('JapanAlias', zone, distribution, config.japanDomain);
   }
 
-  /**
-   * SES sending identity for webatspeed.de. Passing the hosted zone makes CDK own the
-   * three DKIM CNAMEs and the MAIL FROM MX/TXT pair, so only the apex SPF record is
-   * left to declare by hand.
-   */
   private email(zone: route53.IPublicHostedZone) {
     const identity = new ses.EmailIdentity(this, 'EmailIdentity', {
       identity: ses.Identity.publicHostedZone(zone),
@@ -223,10 +254,6 @@ export class WebAtSpeedStack extends cdk.Stack {
     this.retainBucketPolicy(bucket);
   }
 
-  /**
-   * An OAC origin writes its grant while it is being bound to a distribution, so for the
-   * private buckets there is only a policy to mark once their distribution exists.
-   */
   private retainBucketPolicy(bucket: s3.Bucket) {
     bucket.policy?.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
   }
@@ -259,6 +286,7 @@ export class WebAtSpeedStack extends cdk.Stack {
       origin: cloudfront.IOrigin;
       defaultRootObject?: string;
       errorResponses?: cloudfront.ErrorResponse[];
+      functionAssociations?: cloudfront.FunctionAssociation[];
     },
   ) {
     const distribution = new cloudfront.Distribution(this, id, {
@@ -278,6 +306,7 @@ export class WebAtSpeedStack extends cdk.Stack {
         cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD,
         cachePolicy,
         compress: true,
+        functionAssociations: props.functionAssociations,
       },
     });
     distribution.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
