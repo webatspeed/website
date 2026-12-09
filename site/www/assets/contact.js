@@ -3,7 +3,7 @@
 // The anchors ship empty and this fills in both href and text.
 //
 // Each anchor is paired with a <noscript> carrying the same detail in "(at)" form. That keeps
-// the Impressum readable with scripting off — § 5 TMG wants the address constantly available,
+// the Impressum readable with scripting off — § 5 DDG wants the address constantly available,
 // not conditional on JS — while still not matching the pattern harvesters look for.
 (function () {
   var user = ['torsten', 'krohn'].join('.');
